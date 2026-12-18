@@ -1,6 +1,14 @@
 const express = require("express");
 const admin = require("firebase-admin");
-const serviceAccount = require("./serviceAccountKey.json");
+
+function loadServiceAccount() {
+  if (process.env.SERVICE_ACCOUNT_JSON) {
+    return JSON.parse(process.env.SERVICE_ACCOUNT_JSON);
+  }
+  return require("./serviceAccountKey.json");
+}
+
+const serviceAccount = loadServiceAccount();
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
@@ -10,7 +18,6 @@ admin.initializeApp({
 const app = express();
 app.use(express.json());
 
-// Простой healthcheck, чтобы проверять, что сервер жив
 app.get("/", (req, res) => {
   res.json({ ok: true, service: "chatlayner-push" });
 });
